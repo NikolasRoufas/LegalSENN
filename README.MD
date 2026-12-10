@@ -147,16 +147,44 @@ examples/       example texts for inference
 
 Checkpoints and datasets are not stored in the repository.
 
+## Pretrained model and interactive demo
+
+| Artifact | Link |
+|---|---|
+| Released checkpoint (K = 16, L = 512, seed 13; safetensors) | [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-legalsenn--scotus-blue)](https://huggingface.co/kanekiii/legalsenn-scotus) |
+| Interactive demo (concept-effect decomposition) | [![Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-LegalSENN%20Explainer-blue)](https://huggingface.co/spaces/kanekiii/legalsenn-explainer) |
+
+The released checkpoint is the original training checkpoint of run `senn_K16_L512_s13`, converted to safetensors. It
+reproduces the original implementation's logits exactly (max |Δ| = 0 in float32), and its test Macro-F1 is 0.6122.
+Load it without this repository:
+
+```python
+from huggingface_hub import hf_hub_download
+import importlib.util, sys
+path = hf_hub_download("kanekiii/legalsenn-scotus", "modeling_legalsenn.py")
+spec = importlib.util.spec_from_file_location("modeling_legalsenn", path)
+mod = importlib.util.module_from_spec(spec); sys.modules["modeling_legalsenn"] = mod; spec.loader.exec_module(mod)
+clf = mod.LegalSENNForClassification.from_pretrained("kanekiii/legalsenn-scotus")
+print(clf.predict(["<opinion text>"], top_k_concepts=6)[0]["label"])
+```
+
 ## Citation
 
-If you use this repository, please cite the associated manuscript:
+If you use this repository, please cite:
+
+> Roufas, N., Marinacci, M., Kanavos, A., Mecella, M. A transformer architecture inspired by self-explaining neural
+> networks for legal document classification. *Discover Artificial Intelligence* 6, 2083 (2026).
+> https://doi.org/10.1007/s44163-026-02932-3
 
 ```bibtex
-@article{roufas2026selfexplaining,
-  title  = {Self-Explaining Transformer Models for Interpretable Legal Document Classification},
-  author = {Roufas, Nikolaos and Marinacci, Matteo and Kanavos, Andreas and Mecella, Massimo},
-  year   = {2026},
-  note   = {Manuscript}
+@article{roufas2026legalsenn,
+  title   = {A transformer architecture inspired by self-explaining neural networks for legal document classification},
+  author  = {Roufas, Nikolaos and Marinacci, Matteo and Kanavos, Andreas and Mecella, Massimo},
+  journal = {Discover Artificial Intelligence},
+  volume  = {6},
+  pages   = {2083},
+  year    = {2026},
+  doi     = {10.1007/s44163-026-02932-3}
 }
 ```
 
